@@ -1,0 +1,142 @@
+---
+import { photo, type Automation } from '../data/automation';
+import Icon from './Icon.astro';
+interface Props {
+  project: Automation;
+}
+const { project: c } = Astro.props;
+---
+
+<section id="gallery">
+  <div class="section-title">
+    <h2>{c.video ? 'Интерфейс и детали' : 'Сценарии и результаты'}</h2>
+    <span>{c.captions.length} изображений</span>
+  </div>
+  <div class="shots">
+    {c.captions.map((caption, i) => (
+      <figure>
+        <a href={photo(c, i)} aria-label={'Увеличить. ' + caption}>
+          <img src={photo(c, i, true)} loading="lazy" alt={caption} />
+          <span>
+            <Icon name="expand" size={18} />
+          </span>
+        </a>
+        <figcaption>{caption}</figcaption>
+      </figure>
+    ))}
+  </div>
+  <dialog class="viewer" aria-label="Просмотр снимков">
+    <div class="tools">
+      <div>
+        <button aria-label="Предыдущее изображение" data-step="-1">
+          <Icon name="chevron-left" />
+        </button>
+        <span data-index></span>
+        <button aria-label="Следующее изображение" data-step="1">
+          <Icon name="chevron-right" />
+        </button>
+      </div>
+      <div>
+        <button data-zoom="-1" aria-label="Уменьшить">
+          <Icon name="zoom-out" />
+        </button>
+        <button data-zoom="1" aria-label="Увеличить">
+          <Icon name="zoom-in" />
+        </button>
+        <button data-close aria-label="Закрыть">
+          <Icon name="x" />
+        </button>
+      </div>
+    </div>
+    <div class="scroll-image">
+      <img alt="" />
+    </div>
+    <p aria-live="polite"></p>
+  </dialog>
+</section>
+<script>
+  const d = document.querySelector<HTMLDialogElement>('.viewer')!;
+  const image = d.querySelector('img')!;
+  const box = d.querySelector<HTMLElement>('.scroll-image')!;
+  const label = d.querySelector('p')!;
+  const indicator = d.querySelector<HTMLElement>('[data-index]')!;
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.shots a'));
+  let current = 0,
+    zoom = 1;
+  function resize() {
+    if (!image.naturalWidth) return;
+    const w = Math.min(box.clientWidth, (box.clientHeight * image.naturalWidth) / image.naturalHeight);
+    image.style.width = w * zoom + 'px';
+    image.style.cursor = zoom < 4 ? 'zoom-in' : 'zoom-out';
+    d.querySelector<HTMLButtonElement>('[data-zoom="-1"]')!.disabled = zoom === 1;
+    d.querySelector<HTMLButtonElement>('[data-zoom="1"]')!.disabled = zoom === 4;
+  }
+  function change(i: number) {
+    current = (i + links.length) % links.length;
+    const a = links[current];
+    indicator.textContent = current + 1 + ' / ' + links.length;
+    image.alt = label.textContent = a.querySelector('img')!.alt;
+    zoom = 1;
+    image.onload = () => {
+      resize();
+      box.scrollTo(0, 0);
+    };
+    image.src = a.href;
+  }
+  function scale(level: number, x = box.clientWidth / 2, y = box.clientHeight / 2) {
+    const old = image.getBoundingClientRect(),
+      bounds = box.getBoundingClientRect();
+    const fx = (bounds.left + x - old.left) / old.width,
+      fy = (bounds.top + y - old.top) / old.height;
+    zoom = Math.max(1, Math.min(4, level));
+    resize();
+    box.scrollTo(fx * image.width - x, fy * image.height - y);
+  }
+  links.forEach((a, i) =>
+    a.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      d.showModal();
+      change(i);
+    }),
+  );
+  d.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(
+    (b) => (b.onclick = () => change(current + Number(b.dataset.step))),
+  );
+  d.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach(
+    (b) => (b.onclick = () => scale(zoom + Number(b.dataset.zoom))),
+  );
+  d.querySelector<HTMLButtonElement>('[data-close]')!.onclick = () => d.close();
+  d.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      change(current + (e.key === 'ArrowRight' ? 1 : -1));
+    }
+    if (e.key === '+' || e.key === '-') scale(zoom + (e.key === '+' ? 1 : -1));
+  });
+  image.onclick = (e) => {
+    const r = box.getBoundingClientRect();
+    scale(zoom === 4 ? 1 : zoom + 1, e.clientX - r.left, e.clientY - r.top);
+  };
+  box.onclick = (e) => {
+    if (e.target === box) d.close();
+  };
+  let start = 0,
+    top = 0;
+  box.addEventListener(
+    'touchstart',
+    (e) => {
+      start = e.touches[0].clientX;
+      top = e.touches[0].clientY;
+    },
+    { passive: true },
+  );
+  box.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - start;
+    if (zoom === 1 && Math.abs(dx) > 60 && Math.abs(e.changedTouches[0].clientY - top) < 45)
+      change(current + (dx > 0 ? -1 : 1));
+  });
+  window.addEventListener('resize', () => {
+    if (d.open) resize();
+  });
+</script>

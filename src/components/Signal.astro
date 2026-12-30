@@ -1,0 +1,44 @@
+---
+import Icon from './Icon.astro';
+const labels = [
+  ['workflow', 'n8n'],
+  ['users-round', 'CRM'],
+  ['sparkles', 'AI'],
+  ['braces', 'API'],
+] as const;
+---
+
+<div class="signal" aria-hidden="true">
+  <img
+    fetchpriority="high"
+    src="/flow/infinity.webp"
+    srcset="/flow/infinity-sm.webp 800w, /flow/infinity.webp 1536w"
+    sizes="(max-width:760px) 100vw, 55vw"
+    width="1536"
+    height="1024"
+    alt=""
+  />
+  <svg class="traces" viewBox="0 0 1536 1024" fill="none">
+    <path
+      id="current"
+      d="M-10 969C306 832 430 1000 752 508S1330 -26 1393 312C1459 625 1164 720 816 562S236 405 176 636C98 945 485 1017 780 549S1345 73 1406 350Q1453 550 1590 388"
+    />
+    <path
+      id="return"
+      d="M-10 769C190 616 420 943 770 533S1300 236 1386 395C1470 601 1122 594 774 506S72 329 132 693Q181 956 474 755"
+    />
+    {Array.from({ length: 20 }, (_, i) => (
+      <circle r={i % 3 === 0 ? 3.7 : 2} fill={i % 2 ? '#fff' : '#77faff'}>
+        <animateMotion dur={12 + (i % 5) + 's'} begin={-i * 1.35 + 's'} repeatCount="indefinite">
+          <mpath href={i % 2 ? '#current' : '#return'} />
+        </animateMotion>
+      </circle>
+    ))}
+  </svg>
+  {labels.map(([icon, label], i) => (
+    <span class={'node node-' + i}>
+      <Icon name={i === 0 ? 'n8n' : icon} size={23} />
+      {label}
+    </span>
+  ))}
+</div>

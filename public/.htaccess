@@ -19,3 +19,7 @@ RewriteRule ^ https://aleksandrmakunin.ru%{REQUEST_URI} [R=301,L]
 
 RewriteCond %{HTTP_HOST} ^www\.aleksandrmakunin\.ru$ [NC]
 RewriteRule ^ https://aleksandrmakunin.ru%{REQUEST_URI} [R=301,L]
+
+# Retired website case studies now lead to the automation portfolio.
+RewriteRule ^project/(domashnyaya-konditerskaya|remont-kvartir|gastronomicheskaya-stanciya|himchistka-mebeli|ai-seo-teacher(/video)?)(/index\.html|/)?$ /#works [NE,R=301,L]
+AddType text/vtt .vtt

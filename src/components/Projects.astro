@@ -1,11 +1,85 @@
 ---
-import { publishedProjects } from '../data/projects';
-import ProjectCard from './ProjectCard.astro';
-import SectionHeader from './SectionHeader.astro';
+import Icon from './Icon.astro';
+import { cases, casePath } from '../data/automation';
+const filters = ['Все', 'CRM', 'AI-решения', 'Учёт и ERP', 'Базы данных'];
 ---
-<section class="section projects" id="works">
-  <div class="container"><SectionHeader eyebrow="ПОРТФОЛИО" title="Проекты" copy="Избранные проекты: сайты, веб-сервисы и AI-решения для разных бизнес-задач." />
-    {publishedProjects.length ? <div class="projects__grid">{publishedProjects.map((project) => <ProjectCard project={project} />)}</div> : <p class="projects__empty reveal">Проекты появятся здесь после публикации материалов.</p>}
+
+<section id="works" class="container section projects">
+  <div class="section-title">
+    <h2>
+      Проекты<sup>0{cases.length}</sup>
+    </h2>
+    <div class="filters" role="group" aria-label="Направления проектов">
+      {filters.map((label, i) => (
+        <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-category={label}>
+          {label}
+        </button>
+      ))}
+    </div>
+  </div>
+  <div class="project-grid">
+    {cases.map((c) => (
+      <a href={casePath(c)} class="project" data-kind={c.category} style={'--accent:' + c.color}>
+        <div class="art">
+          <img src={'/flow/' + c.id + '.webp'} alt="" width="624" height="416" loading="lazy" />
+          <span class="category">{c.category}</span>
+          <span class="open-arrow">
+            <Icon name="arrow-up-right" size={21} />
+          </span>
+        </div>
+        <div class="project-copy">
+          <h3>{c.title}</h3>
+          <p>{c.short}</p>
+          <span class="card-foot">
+            {c.video ? (
+              <>
+                <Icon name="circle-play" size={17} /> Видео и разбор
+              </>
+            ) : (
+              <>
+                <Icon name="workflow" size={17} />{' '}
+                {c.id === 'postgres' ? '5 проверок' : 'Интерактивное демо'}
+              </>
+            )}
+            <Icon name="arrow-right" size={18} />
+          </span>
+        </div>
+      </a>
+    ))}
+    <div class="invite">
+      <Icon name="workflow" size={36} />
+      <h3>Обсудим на собеседовании?</h3>
+      <p>
+        Покажу, как обрабатываю повторные заявки, нахожу расхождения и проверяю результат на тестовых
+        данных.
+      </p>
+      <a class="btn outline" href="#contact">
+        Пригласить на встречу <Icon name="arrow-up-right" size={17} />
+      </a>
+    </div>
   </div>
 </section>
-<style>.projects { background:linear-gradient(180deg,transparent,rgba(7,16,28,.48),transparent); }.projects__grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px; margin-top:52px; }.projects__empty { margin:50px 0 0; padding:26px; border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text-secondary); background:rgba(9,19,33,.58); } @media(max-width:767px) { .projects__grid { grid-template-columns:1fr; gap:18px; margin-top:36px; } }</style>
+<script>
+  const filters = document.querySelectorAll<HTMLButtonElement>('button[data-category]');
+  const cards = document.querySelectorAll<HTMLElement>('.project[data-kind]');
+  function filter(category: string) {
+    const invite = document.querySelector<HTMLElement>('.invite')!;
+    invite.hidden = category !== 'Все';
+    filters.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.category === category)));
+    cards.forEach((c) => {
+      c.hidden = category !== 'Все' && c.dataset.kind !== category;
+    });
+    document.querySelector('#works sup')!.textContent = String(
+      Array.from(cards).filter((c) => !c.hidden).length,
+    ).padStart(2, '0');
+  }
+  filters.forEach(
+    (button) =>
+      (button.onclick = () => {
+        const category = button.dataset.category!;
+        filter(category);
+        history.replaceState({ ...history.state, category }, '');
+      }),
+  );
+  if (history.state?.category) filter(history.state.category);
+</script>

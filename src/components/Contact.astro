@@ -1,0 +1,51 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+---
+
+<section class="container section contact" id="contact">
+  <div class="contact-panel">
+    <div>
+      <div class="availability">Открыт к работе</div>
+      <h2>Давайте обсудим задачу</h2>
+      <p>
+        Опишите процесс, который хотите упростить, или пришлите вакансию. Могу показать проекты на
+        встрече и разобрать, как они устроены.
+      </p>
+    </div>
+    <div class="channels">
+      <a href={site.telegramUrl} target="_blank" rel="noopener noreferrer">
+        <Icon name="telegram" size={26} />
+        <span>
+          Telegram<strong>@Makunin68</strong>
+        </span>
+        <Icon name="arrow-up-right" />
+      </a>
+      <div class="email">
+        <a href={'mailto:' + site.email}>
+          <Icon name="mail" size={26} />
+          <span>
+            Электронная почта<strong>{site.email}</strong>
+          </span>
+        </a>
+        <button type="button" aria-label="Скопировать адрес почты" data-copy={site.email}>
+          <Icon name="copy" />
+        </button>
+      </div>
+      <small role="status"></small>
+    </div>
+  </div>
+</section>
+<script>
+  const copy = document.querySelector<HTMLButtonElement>('[data-copy]');
+  copy?.addEventListener('click', async () => {
+    const status = document.querySelector<HTMLElement>('.channels [role=status]')!;
+    try {
+      await navigator.clipboard.writeText(copy.dataset.copy!);
+      status.textContent = 'Адрес скопирован';
+    } catch {
+      status.textContent = 'Выделите адрес, чтобы скопировать его';
+    }
+    setTimeout(() => (status.textContent = ''), 3000);
+  });
+</script>
