@@ -34,9 +34,20 @@ jobs:
       - name: Upload to Beget
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
+          protocol: ftps
+          security: strict
           server: ${{ secrets.BEGET_FTP_SERVER }}
           username: ${{ secrets.BEGET_FTP_USERNAME }}
           password: ${{ secrets.BEGET_FTP_PASSWORD }}
           local-dir: ./dist/
           server-dir: /
           dangerous-clean-slate: false
+
+      - name: Verify published portfolio
+        run: |
+          for file in index.html sitemap-0.xml project/*/index.html; do
+            url="https://aleksandrmakunin.ru/${file%index.html}"
+            curl --fail --silent --show-error --retry 3 --max-time 30 "$url" -o "$RUNNER_TEMP/published"
+            cmp "$file" "$RUNNER_TEMP/published"
+          done
+        working-directory: dist
