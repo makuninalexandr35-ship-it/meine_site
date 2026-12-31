@@ -16,7 +16,7 @@ const order = id === 'amo';
       <h3>{order ? 'Что будет при повторе заказа?' : 'Можно ли передавать смету в работу?'}</h3>
       <p>
         {order
-          ? 'Нажмите дважды на один и тот же номер. Затем отправьте второй заказ от этого же клиента.'
+          ? 'Нажмите на один номер дважды, затем на другой. Для каждого номера CRM создаст только одну сделку.'
           : 'В сделке зафиксирована версия 3 на сумму 190 000 ₽. Выберите, какое согласование прислал руководитель.'}
       </p>
       <div class="choices">
@@ -29,12 +29,15 @@ const order = id === 'amo';
           </button>
         ))}
       </div>
-      <button data-reset class="more">
+      <button type="button" data-reset class="more" disabled>
         Начать заново
       </button>
     </div>
-    <div class="feedback" role="status" aria-live="polite">
-      <Icon name="workflow" size={28} />
+    <div class="feedback" role="status" aria-atomic="true">
+      <div class="attempt-status">
+        <Icon name="workflow" size={22} />
+        <span>Ожидание</span>
+      </div>
       <strong>{order ? 'Сделок в CRM — 0' : 'Стадия — новая сделка'}</strong>
       <p>{order ? 'Жду первый заказ.' : 'Жду согласование сметы.'}</p>
     </div>
@@ -45,12 +48,27 @@ const order = id === 'amo';
 </section>
 <script>
   const panel = document.querySelector<HTMLElement>('.simulation')!;
-  const feedback = panel.querySelector('.feedback')!;
+  const feedback = panel.querySelector<HTMLElement>('.feedback')!;
+  const outcome = feedback.querySelector('.attempt-status span')!;
+  const reset = panel.querySelector<HTMLButtonElement>('[data-reset]')!;
   const title = feedback.querySelector('strong')!;
   const copy = feedback.querySelector('p')!;
   const initial = [title.textContent, copy.textContent];
   const created = new Set<number>();
+  let attempts = 0;
   let approved = false;
+  function showResult(success: boolean, label: string, message: string) {
+    reset.disabled = false;
+    feedback.dataset.state = success ? 'success' : 'blocked';
+    outcome.textContent = `№ ${++attempts} · ${label}`;
+    copy.textContent = message;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      feedback.animate([{ backgroundColor: success ? '#144135' : '#45341d' }, {}], {
+        duration: 480,
+        easing: 'ease-out',
+      });
+    }
+  }
   const choices = panel.querySelectorAll<HTMLButtonElement>('[data-test]');
   choices.forEach(
     (button, i) =>
@@ -60,29 +78,35 @@ const order = id === 'amo';
           const duplicate = created.has(i);
           created.add(i);
           title.textContent = 'Сделок в CRM — ' + created.size;
-          copy.textContent =
-            'Заказ № ' +
-            (101 + i) +
-            (duplicate
-              ? ' уже получен. Запрос в CRM пропущен, дубль не создан.'
-              : ' принят. Номер сохранён, создана новая сделка.');
+          const number = 101 + i;
+          showResult(
+            !duplicate,
+            duplicate ? 'Дубль пропущен' : 'Сделка создана',
+            duplicate
+              ? `Заказ № ${number} уже есть в CRM. Вторая сделка для этого заказа не создана.`
+              : `Заказ № ${number} принят. Нажмите на этот номер ещё раз, чтобы проверить защиту от дублей.`,
+          );
         } else {
           if (approved) {
-            copy.textContent = 'Смета уже подтверждена. Повторный переход не выполняется.';
+            showResult(false, 'Повтор пропущен', 'Смета уже подтверждена. Для новой проверки нажмите «Начать заново».');
             return;
           }
           approved = i === 2;
           title.textContent = approved ? 'Стадия — подготовка' : 'Стадия — новая сделка';
-          copy.textContent = [
+          showResult(approved, approved ? 'Смета согласована' : 'Согласование отклонено', [
             'Версия устарела. Нужна подпись под третьей версией.',
             'Сумма отличается от текущей на 10 000 ₽. Нужно согласовать новую цену.',
             'Сумма и версия совпали. Можно готовить выезд инженера.',
-          ][i];
+          ][i]);
         }
       }),
   );
-  panel.querySelector<HTMLButtonElement>('[data-reset]')!.onclick = () => {
+  reset.onclick = () => {
     created.clear();
+    attempts = 0;
+    reset.disabled = true;
+    delete feedback.dataset.state;
+    outcome.textContent = 'Ожидание';
     approved = false;
     title.textContent = initial[0];
     copy.textContent = initial[1];
@@ -114,6 +138,29 @@ const order = id === 'amo';
   .chosen {
     border-color: var(--accent);
     color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, #0a0f19);
+  }
+  .more:disabled {
+    color: var(--text-secondary);
+    cursor: default;
+  }
+  .attempt-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    color: var(--result, var(--accent));
+  }
+  [data-state='success'] {
+    --result: #67e6bb;
+  }
+  [data-state='blocked'] {
+    --result: #ffca7b;
+  }
+  .feedback[data-state] {
+    border-color: color-mix(in srgb, var(--result) 48%, var(--border));
   }
   .feedback {
     display: flex;

@@ -544,7 +544,8 @@ ol {
   grid-column: span 2;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
   justify-content: center;
   padding: clamp(32px, 4vw, 72px);
   background: radial-gradient(ellipse at top right, #123056, transparent 70%), #0a101b;
@@ -557,10 +558,8 @@ ol {
 }
 .invite h3 {
   font-size: clamp(24px, 2.6vw, 39px);
-}
-.invite p {
-  margin: 18px 0 28px;
-  max-width: 510px;
+  margin-bottom: 28px;
+  text-wrap: balance;
 }
 @media (max-width: 940px) {
   .invite {
