@@ -10,7 +10,7 @@ const { project: c } = Astro.props;
 <section id="gallery">
   <div class="section-title">
     <h2>{c.video ? 'Интерфейс и детали' : 'Сценарии и результаты'}</h2>
-    <span>{c.captions.length} изображений</span>
+    <span>{c.id === 'hr' ? '20 экранов и 2 схемы' : c.captions.length + ' изображений'}</span>
   </div>
   <div class="shots">
     {c.captions.map((caption, i) => (
