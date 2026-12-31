@@ -292,8 +292,7 @@ ol {
 .header-btn svg {
   color: #61bbff;
 }
-#burger,
-.mobile-only {
+#burger {
   display: none;
 }
 .hero {
@@ -725,8 +724,7 @@ ol {
 .about p:not(.intro),
 .case-columns p,
 .case-columns li,
-.outcome p,
-.pricing p {
+.outcome p {
   font-size: 17px;
   line-height: 1.7;
 }
@@ -830,14 +828,9 @@ ol {
 .not-found {
   min-height: 75vh;
 }
-.not-found p,
-.pricing .intro {
+.not-found p {
   margin: 26px 0 40px;
 }
-.pricing {
-  max-width: 1000px;
-}
-.pricing article,
 .next {
   display: flex;
   justify-content: space-between;
@@ -845,15 +838,6 @@ ol {
   gap: 26px;
   border-top: 1px solid var(--border);
   padding-block: 32px;
-}
-.pricing article h2 {
-  font-size: 24px;
-  margin-bottom: 10px;
-}
-.pricing strong {
-  white-space: nowrap;
-  color: var(--accent);
-  font-size: 20px;
 }
 .back {
   margin-bottom: 32px;
@@ -1229,8 +1213,7 @@ html:has(dialog[open]) {
     max-height: 80dvh;
     overflow: auto;
   }
-  .open nav,
-  .mobile-only {
+  .open nav {
     display: block;
   }
   .top-inner nav a {
@@ -1362,8 +1345,7 @@ html:has(dialog[open]) {
   .about p:not(.intro),
   .case-columns p,
   .case-columns li,
-  .outcome p,
-  .pricing p {
+  .outcome p {
     font-size: 16px;
   }
   .contact-panel {
@@ -1592,15 +1574,6 @@ html:has(dialog[open]) {
     font-size: 13px;
     gap: 4px;
   }
-  .pricing article {
-    display: block;
-    padding-block: 24px;
-  }
-  .pricing strong {
-    display: block;
-    margin-top: 8px;
-  }
-  .pricing h1,
   .detail h1 {
     font-size: clamp(36px, 10vw, 50px);
   }
